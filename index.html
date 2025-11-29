@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Operations Command Center - ElevenLabs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            padding: 24px;
+            line-height: 1.5;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .header-note {
+            font-size: 11px;
+            color: #666666;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 16px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .block {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .block-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Block 1: North Star */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            flex: 1;
+        }
+
+        .kpi-card {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-label {
+            font-size: 10px;
+            color: #808080;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-trend {
+            font-size: 10px;
+            color: #22c55e;
+            margin-bottom: 8px;
+        }
+
+        .kpi-trend.negative {
+            color: #ef4444;
+        }
+
+        .sparkline {
+            height: 30px;
+            margin-top: auto;
+        }
+
+        .sparkline svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Block 2: Acquisition */
+        .acquisition-content {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .channel-chart {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-title {
+            font-size: 11px;
+            color: #808080;
+            margin-bottom: 12px;
+        }
+
+        .stacked-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            flex: 1;
+            padding-bottom: 20px;
+        }
+
+        .bar-stack {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar-segments {
+            width: 100%;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .bar-segment {
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .bar-segment.organic { background: #3b82f6; }
+        .bar-segment.paid { background: #8b5cf6; }
+        .bar-segment.partnerships { background: #ec4899; }
+        .bar-segment.referral { background: #f59e0b; }
+        .bar-segment.social { background: #10b981; }
+
+        .bar-week {
+            font-size: 9px;
+            color: #666666;
+            margin-top: 6px;
+        }
+
+        .channel-table {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            font-size: 9px;
+            color: #808080;
+            text-align: left;
+            padding: 6px 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        td {
+            font-size: 11px;
+            padding: 8px 8px;
+            border-bottom: 1px solid #0a0a0a;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .placeholder {
+            color: #666666;
+            font-style: italic;
+        }
+
+        /* Block 3: Activation & Retention */
+        .activation-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .funnel-container {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .funnel-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .funnel-step {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .funnel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .funnel-label {
+            font-size: 11px;
+            color: #cccccc;
+        }
+
+        .funnel-value {
+            font-size: 11px;
+            color: #3b82f6;
+            font-weight: 500;
+        }
+
+        .funnel-bar-bg {
+            background: #1a1a1a;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .funnel-bar-fill {
+            background: #3b82f6;
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+
+        .cohort-heatmap {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            overflow: auto;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: 60px repeat(9, 1fr);
+            gap: 3px;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            border-radius: 3px;
+        }
+
+        .heatmap-header {
+            background: transparent;
+            color: #666666;
+            font-weight: 500;
+        }
+
+        .heatmap-row-label {
+            background: transparent;
+            color: #808080;
+            font-size: 9px;
+            justify-content: flex-start;
+            padding-left: 4px;
+        }
+
+        .heatmap-value {
+            background: #1a1a1a;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        /* Block 4: Ops Health */
+        .ops-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .ops-section {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ops-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ops-metric {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ops-metric-label {
+            font-size: 9px;
+            color: #808080;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .ops-metric-value {
+            font-size: 20px;
+            font-weight: 500;
+            color: #3b82f6;
+        }
+
+        .process-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .process-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #0a0a0a;
+            border-radius: 4px;
+        }
+
+        .process-label {
+            font-size: 10px;
+            color: #cccccc;
+        }
+
+        .process-value {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .process-value.good { color: #22c55e; }
+        .process-value.warning { color: #f59e0b; }
+        .process-value.bad { color: #ef4444; }
+
+        .legend {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 9px;
+            color: #808080;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Growth Operations Command Center</h1>
+            <div class="header-note">Mocked with assumed data to illustrate structure and decision flow</div>
+        </div>
+
+        <div class="grid">
+            <!-- Block 1: North Star + Funnel -->
+            <div class="block">
+                <div class="block-title">North Star Metrics</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">New Signups</div>
+                        <div class="kpi-value">12.4K</div>
+                        <div class="kpi-trend">↑ 18.2% (7d)</div>
+                        <div class="sparkline">
+                            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+                                <polyline points="0,25 14,22 28,20 42,18 56,15 70,12 84,10 100,8" 
+                                    fill="none" stroke="#3b82f6" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">Activation Rate</div>
+                        <div class="kpi-value">64.8%</div>
+                        <div class="kpi-trend">↑ 4.3% (30d)</div>
+                        <div class="sparkline">
+                            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+                                <polyline points="0,20 14,19 28,18 42,17 56,15 70,14 84,12 100,10" 
+                                    fill="none" stroke="#3b82f6" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">WAU / MAU</div>
+                        <div class="kpi-value">0.58</div>
+                        <div class="kpi-trend">↑ 2.1% (30d)</div>
+                        <div class="sparkline">
+                            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+                                <polyline points="0,18 14,17 28,19 42,16 56,15 70,14 84,13 100,12" 
+                                    fill="none" stroke="#3b82f6" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">Paid CVR</div>
+                        <div class="kpi-value">28.2%</div>
+                        <div class="kpi-trend">↑ 6.5% (30d)</div>
+                        <div class="sparkline">
+                            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+                                <polyline points="0,22 14,21 28,20 42,18 56,16 70,13 84,11 100,9" 
+                                    fill="none" stroke="#3b82f6" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">MRR</div>
+                        <div class="kpi-value">$18.2M</div>
+                        <div class="kpi-trend">↑ 31.7% (30d)</div>
+                        <div class="sparkline">
+                            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+                                <polyline points="0,28 14,26 28,23 42,20 56,17 70,13 84,10 100,6" 
+                                    fill="none" stroke="#22c55e" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 2: Acquisition Channels -->
+            <div class="block">
+                <div class="block-title">Acquisition Channels</div>
+                <div class="acquisition-content">
+                    <div class="channel-chart">
+                        <div class="chart-title">Signups by Channel (Last 4 Weeks)</div>
+                        <div class="stacked-bars">
+                            <div class="bar-stack">
+                                <div class="bar-segments">
+                                    <div class="bar-segment organic" style="height: 40px;"></div>
+                                    <div class="bar-segment paid" style="height: 25px;"></div>
+                                    <div class="bar-segment partnerships" style="height: 15px;"></div>
+                                    <div class="bar-segment referral" style="height: 12px;"></div>
+                                    <div class="bar-segment social" style="height: 8px;"></div>
+                                </div>
+                                <div class="bar-week">W1</div>
+                            </div>
+                            <div class="bar-stack">
+                                <div class="bar-segments">
+                                    <div class="bar-segment organic" style="height: 45px;"></div>
+                                    <div class="bar-segment paid" style="height: 28px;"></div>
+                                    <div class="bar-segment partnerships" style="height: 18px;"></div>
+                                    <div class="bar-segment referral" style="height: 14px;"></div>
+                                    <div class="bar-segment social" style="height: 10px;"></div>
+                                </div>
+                                <div class="bar-week">W2</div>
+                            </div>
+                            <div class="bar-stack">
+                                <div class="bar-segments">
+                                    <div class="bar-segment organic" style="height: 50px;"></div>
+                                    <div class="bar-segment paid" style="height: 30px;"></div>
+                                    <div class="bar-segment partnerships" style="height: 20px;"></div>
+                                    <div class="bar-segment referral" style="height: 16px;"></div>
+                                    <div class="bar-segment social" style="height: 12px;"></div>
+                                </div>
+                                <div class="bar-week">W3</div>
+                            </div>
+                            <div class="bar-stack">
+                                <div class="bar-segments">
+                                    <div class="bar-segment organic" style="height: 55px;"></div>
+                                    <div class="bar-segment paid" style="height: 32px;"></div>
+                                    <div class="bar-segment partnerships" style="height: 22px;"></div>
+                                    <div class="bar-segment referral" style="height: 18px;"></div>
+                                    <div class="bar-segment social" style="height: 14px;"></div>
+                                </div>
+                                <div class="bar-week">W4</div>
+                            </div>
+                        </div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #3b82f6;"></div>
+                                <span>Organic</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #8b5cf6;"></div>
+                                <span>Paid</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ec4899;"></div>
+                                <span>Partnerships</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #f59e0b;"></div>
+                                <span>Referral</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #10b981;"></div>
+                                <span>Social</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="channel-table">
+                        <div class="chart-title">Channel Performance</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Channel</th>
+                                    <th>CAC</th>
+                                    <th>Act. CVR</th>
+                                    <th>Paid CVR</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Organic</td>
+                                    <td class="placeholder">—</td>
+                                    <td>72%</td>
+                                    <td>34%</td>
+                                </tr>
+                                <tr>
+                                    <td>Paid</td>
+                                    <td class="placeholder">$42</td>
+                                    <td>58%</td>
+                                    <td>22%</td>
+                                </tr>
+                                <tr>
+                                    <td>Partnerships</td>
+                                    <td class="placeholder">$28</td>
+                                    <td>68%</td>
+                                    <td>31%</td>
+                                </tr>
+                                <tr>
+                                    <td>Referral</td>
+                                    <td class="placeholder">—</td>
+                                    <td>81%</td>
+                                    <td>42%</td>
+                                </tr>
+                                <tr>
+                                    <td>Social</td>
+                                    <td class="placeholder">—</td>
+                                    <td>52%</td>
+                                    <td>18%</td>
+                                </tr>
+                                <tr>
+                                    <td>Dev Community</td>
+                                    <td class="placeholder">—</td>
+                                    <td>76%</td>
+                                    <td>38%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 3: Activation & Retention -->
+            <div class="block">
+                <div class="block-title">Activation & Retention</div>
+                <div class="activation-content">
+                    <div class="funnel-container">
+                        <div class="chart-title">Activation Funnel (30d)</div>
+                        <div class="funnel-steps">
+                            <div class="funnel-step">
+                                <div class="funnel-header">
+                                    <span class="funnel-label">Visit</span>
+                                    <span class="funnel-value">100%</span>
+                                </div>
+                                <div class="funnel-bar-bg">
+                                    <div class="funnel-bar-fill" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                            <div class="funnel-step">
+                                <div class="funnel-header">
+                                    <span class="funnel-label">Signup</span>
+                                    <span class="funnel-value">42.3%</span>
+                                </div>
+                                <div class="funnel-bar-bg">
+                                    <div class="funnel-bar-fill" style="width: 42.3%;"></div>
+                                </div>
+                            </div>
+                            <div class="funnel-step">
+                                <div class="funnel-header">
+                                    <span class="funnel-label">First Use (24h)</span>
+                                    <span class="funnel-value">64.8%</span>
+                                </div>
+                                <div class="funnel-bar-bg">
+                                    <div class="funnel-bar-fill" style="width: 64.8%;"></div>
+                                </div>
+                            </div>
+                            <div class="funnel-step">
+                                <div class="funnel-header">
+                                    <span class="funnel-label">Repeat Use (3+)</span>
+                                    <span class="funnel-value">47.2%</span>
+                                </div>
+                                <div class="funnel-bar-bg">
+                                    <div class="funnel-bar-fill" style="width: 47.2%;"></div>
+                                </div>
+                            </div>
+                            <div class="funnel-step">
+                                <div class="funnel-header">
+                                    <span class="funnel-label">Paid Conversion</span>
+                                    <span class="funnel-value">28.2%</span>
+                                </div>
+                                <div class="funnel-bar-bg">
+                                    <div class="funnel-bar-fill" style="width: 28.2%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cohort-heatmap">
+                        <div class="chart-title">Cohort Retention (Weekly)</div>
+                        <div class="heatmap-grid">
+                            <div class="heatmap-cell heatmap-header"></div>
+                            <div class="heatmap-cell heatmap-header">W0</div>
+                            <div class="heatmap-cell heatmap-header">W1</div>
+                            <div class="heatmap-cell heatmap-header">W2</div>
+                            <div class="heatmap-cell heatmap-header">W3</div>
+                            <div class="heatmap-cell heatmap-header">W4</div>
+                            <div class="heatmap-cell heatmap-header">W5</div>
+                            <div class="heatmap-cell heatmap-header">W6</div>
+                            <div class="heatmap-cell heatmap-header">W7</div>
+                            <div class="heatmap-cell heatmap-header">W8</div>
+
+                            <div class="heatmap-cell heatmap-row-label">Oct W1</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #3b82f6;">100</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #2563eb;">58</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1d4ed8;">42</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e40af;">38</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e3a8a;">35</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #172554;">32</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #0f172a;">30</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #0a0a0a;">28</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #0a0a0a;">27</div>
+
+                            <div class="heatmap-cell heatmap-row-label">Oct W2</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #3b82f6;">100</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #2563eb;">61</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1d4ed8;">45</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e40af;">40</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e3a8a;">37</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #172554;">34</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #0f172a;">32</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #0a0a0a;">30</div>
+                            <div class="heatmap-cell heatmap-value"></div>
+
+                            <div class="heatmap-cell heatmap-row-label">Oct W3</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #3b82f6;">100</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #2563eb;">64</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1d4ed8;">48</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e40af;">43</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e3a8a;">39</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #172554;">36</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #0f172a;">34</div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                            <div class="heatmap-cell heatmap-value"></div>
+
+                            <div class="heatmap-cell heatmap-row-label">Oct W4</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #3b82f6;">100</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #2563eb;">67</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1d4ed8;">51</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e40af;">46</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e3a8a;">42</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #172554;">38</div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                            <div class="heatmap-cell heatmap-value"></div>
+
+                            <div class="heatmap-cell heatmap-row-label">Nov W1</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #3b82f6;">100</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #2563eb;">69</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1d4ed8;">54</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e40af;">48</div>
+                            <div class="heatmap-cell heatmap-value" style="background: #1e3a8a;">44</div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                            <div class="heatmap-cell heatmap-value"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 4: Ops & Process Health -->
+            <div class="block">
+                <div class="block-title">Ops & Process Health</div>
+                <div class="ops-content">
+                    <div class="ops-section">
+                        <div class="chart-title">Experiment Tracker</div>
+                        <div class="ops-metrics">
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Running</div>
+                                <div class="ops-metric-value">7</div>
+                            </div>
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Shipped (30d)</div>
+                                <div class="ops-metric-value">12</div>
+                            </div>
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Win Rate</div>
+                                <div class="ops-metric-value">58%</div>
+                            </div>
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Avg Ship Time</div>
+                                <div class="ops-metric-value">8.2d</div>
+                            </div>
+                        </div>
+                        <div class="process-list">
+                            <div class="process-item">
+                                <span class="process-label">Onboarding Flow v3</span>
+                                <span class="process-value good">Shipped</span>
+                            </div>
+                            <div class="process-item">
+                                <span class="process-label">Pricing Test A/B</span>
+                                <span class="process-value warning">Analysis</span>
+                            </div>
+                            <div class="process-item">
+                                <span class="process-label">Email Cadence Update</span>
+                                <span class="process-value good">Live</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ops-section">
+                        <div class="chart-title">Workflow Health</div>
+                        <div class="ops-metrics">
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Stuck Items</div>
+                                <div class="ops-metric-value" style="color: #ef4444;">3</div>
+                            </div>
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Avg SLA</div>
+                                <div class="ops-metric-value">2.1d</div>
+                            </div>
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Idea → Live</div>
+                                <div class="ops-metric-value">12.4d</div>
+                            </div>
+                            <div class="ops-metric">
+                                <div class="ops-metric-label">Backlog</div>
+                                <div class="ops-metric-value">23</div>
+                            </div>
+                        </div>
+                        <div class="process-list">
+                            <div class="process-item">
+                                <span class="process-label">Growth → Eng requests</span>
+                                <span class="process-value good">1.8d avg</span>
+                            </div>
+                            <div class="process-item">
+                                <span class="process-label">Growth → Design requests</span>
+                                <span class="process-value good">1.2d avg</span>
+                            </div>
+                            <div class="process-item">
+                                <span class="process-label">Blocked on dependencies</span>
+                                <span class="process-value warning">3 items</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animate on load
+        window.addEventListener('load', () => {
+            // Animate funnel bars
+            const funnelBars = document.querySelectorAll('.funnel-bar-fill');
+            funnelBars.forEach((bar, index) => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100 + (index * 100));
+            });
+
+            // Animate stacked bars
+            const barSegments = document.querySelectorAll('.bar-segment');
+            barSegments.forEach((segment) => {
+                const height = segment.style.height;
+                segment.style.height = '0';
+                setTimeout(() => {
+                    segment.style.height = height;
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>
